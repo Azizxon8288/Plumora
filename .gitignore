@@ -1,0 +1,53 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+
+# Local configuration
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Xcode
+iosApp/build/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# Real AdMob IDs for release builds
+iosApp/Configuration/AdMob.release.xcconfig
+
+# Signing keys never belong in the repository (the release upload key lives outside it)
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.p8
+*.cer
+keystore.properties
+.env
+.env.*
+
+# Build outputs copied out of build/
+*.apk
+*.aab
+*.ipa
+*.dSYM/
+*.xcarchive/
+
+# Logs, dumps, caches
+*.log
+*.hprof
+captures/
+.externalNativeBuild/
+.cxx/
+__pycache__/
+*.pyc
+
+# Personal Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md

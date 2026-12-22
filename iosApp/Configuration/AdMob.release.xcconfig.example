@@ -1,0 +1,6 @@
+// Copy this file to AdMob.release.xcconfig (ignored by git) and fill in the IDs from the AdMob
+// console. Only release builds read them; debug builds always use Google's test IDs.
+ADMOB_RELEASE_APP_ID = ca-app-pub-XXXXXXXXXXXXXXXX~XXXXXXXXXX
+ADMOB_RELEASE_BANNER_ID = ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX
+ADMOB_RELEASE_INTERSTITIAL_ID = ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX
+ADMOB_RELEASE_REWARDED_ID = ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX

@@ -1,0 +1,11 @@
+<resources>
+    <!--
+        Android 12+ shows its own splash screen at launch: the plum of the app icon on the
+        theme background, until the first frame; the game's splash follows with its name.
+    -->
+    <style name="Theme.Plumora" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/plumora_background</item>
+        <item name="android:windowSplashScreenBackground">@color/plumora_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

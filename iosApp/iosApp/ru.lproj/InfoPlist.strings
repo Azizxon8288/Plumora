@@ -1,0 +1,2 @@
+/* The App Tracking Transparency request. */
+"NSUserTrackingUsageDescription" = "Если разрешить, реклама в Plumora будет точнее подходить вам. Игра в любом случае работает одинаково.";

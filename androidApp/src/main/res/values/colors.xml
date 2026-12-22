@@ -1,0 +1,4 @@
+<resources>
+    <!-- Matches the Compose theme background (Ivory) to avoid a flash before the first frame. -->
+    <color name="plumora_background">#FFFBF5E9</color>
+</resources>

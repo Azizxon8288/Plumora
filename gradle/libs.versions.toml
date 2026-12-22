@@ -1,0 +1,65 @@
+# Versions verified on 2026-12-22 against official sources:
+# - Maven Central / Google Maven metadata (latest stable releases)
+# - kotlinlang.org KMP compatibility guide: Kotlin 2.5.0 -> Gradle 8.14..9.8.1, AGP 8.8.2..9.4.1, Xcode 27.0
+# - developer.android.com AGP 9.4 notes: Gradle >= 9.6.0, JDK 17, max API level 37
+# - Compose Multiplatform 1.13.0 notes: Lifecycle 2.11.0, Navigation 2.10.0, Material3 1.13.0, compileSdk 37.1, minSdk 24
+# - Maven Central: org.jetbrains.androidx.navigationevent 1.1.0 is the latest stable (also what Navigation 2.10.0 uses)
+# - Google Maven metadata + developers.google.com/admob/android/quick-start and /privacy (2026-12-22):
+#   play-services-ads 25.6.0 (minSdk 21+, compileSdk 34+), user-messaging-platform 4.0.0
+# - Maven Central: kotlinx-coroutines-test 1.11.0, released together with kotlinx-coroutines-core 1.11.0
+[versions]
+kotlin = "2.5.0"
+agp = "9.4.1"
+compose-multiplatform = "1.13.0"
+jetbrains-lifecycle = "2.11.0"
+jetbrains-navigation = "2.10.0"
+jetbrains-navigationevent = "1.1.0"
+kotlinx-coroutines = "1.11.0"
+kotlinx-serialization = "1.13.0"
+koin-bom = "4.2.2"
+androidx-datastore = "1.3.0"
+androidx-activity = "1.13.1"
+google-mobile-ads = "25.6.0"
+google-ump = "4.0.0"
+
+jvm-target = "17"
+android-compileSdk = "37"
+android-compileSdkMinor = "1"
+android-targetSdk = "37"
+android-minSdk = "24"
+
+[libraries]
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
+compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
+
+jetbrains-lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "jetbrains-lifecycle" }
+jetbrains-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "jetbrains-lifecycle" }
+jetbrains-navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "jetbrains-navigation" }
+jetbrains-navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "jetbrains-navigationevent" }
+
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+
+koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin-bom" }
+koin-core = { module = "io.insert-koin:koin-core" }
+koin-compose = { module = "io.insert-koin:koin-compose" }
+koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel" }
+
+androidx-datastore-preferences-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "androidx-datastore" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+google-mobile-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "google-mobile-ads" }
+google-ump = { module = "com.google.android.ump:user-messaging-platform", version.ref = "google-ump" }
+
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }

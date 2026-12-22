@@ -1,0 +1,4 @@
+<resources>
+    <!-- Brand name: the same in every language. In-game texts live in composeResources. -->
+    <string name="app_name" translatable="false">Plumora</string>
+</resources>
