@@ -27,6 +27,11 @@ object ProgressCodec {
         return migrate(stored).sanitized()
     }
 
-    /** Version 1 is the first stored shape; later versions add their steps here. */
+    /**
+     * Version 1 is the first stored shape. Version 2 added the restored garden pieces; older
+     * progress reads them as none restored, so pieces whose chapter already has the stars are
+     * celebrated, with their coins, on the next visit to the map. Later versions add their
+     * steps here.
+     */
     private fun migrate(stored: PlayerProgress): PlayerProgress = stored
 }

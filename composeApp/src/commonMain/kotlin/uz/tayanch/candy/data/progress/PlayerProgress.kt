@@ -28,6 +28,8 @@ data class PlayerProgress(
     val lives: Lives = Lives(),
     val dailyReward: DailyRewardState = DailyRewardState(),
     val currentGame: SavedGame? = null,
+    /** Garden pieces already restored, by their [GardenFeature.ordinal]: their coins were given. */
+    val restoredGarden: Set<Int> = emptySet(),
 ) {
     fun record(levelNumber: Int): LevelRecord? = levels[levelNumber]
 
@@ -114,12 +116,29 @@ data class PlayerProgress(
         return next to reward
     }
 
+    /** Stars collected in [feature]'s chapter: the best result of each of its levels. */
+    fun gardenStars(feature: GardenFeature): Int = feature.levels.sumOf { levels[it]?.stars ?: 0 }
+
+    /** Every garden piece with its stars and whether it is restored. */
+    fun garden(): List<GardenProgress> = GardenFeature.entries.map { feature ->
+        GardenProgress(feature, gardenStars(feature), feature.ordinal in restoredGarden)
+    }
+
+    /**
+     * [feature] is restored: its coins are given once. `null` when its chapter does not have
+     * the stars yet or it was restored before.
+     */
+    fun restoredGardenFeature(feature: GardenFeature): PlayerProgress? {
+        if (feature.ordinal in restoredGarden || gardenStars(feature) < GardenConfig.STARS_TO_RESTORE) return null
+        return copy(restoredGarden = restoredGarden + feature.ordinal, coins = coins + GardenConfig.RESTORE_COINS)
+    }
+
     /** Lives worked out for [now] and stored that way (used when the clock moved back). */
     fun withSettledLives(now: Long): PlayerProgress = copy(lives = lives.settled(now))
 
     /**
      * Values a damaged or edited file could hold, brought back into range: no negative coins
-     * or boosters, lives and stars within their limits.
+     * or boosters, lives and stars within their limits, only garden pieces that exist.
      */
     fun sanitized(): PlayerProgress = copy(
         version = ProgressConfig.CURRENT_VERSION,
@@ -132,5 +151,6 @@ data class PlayerProgress(
         boosters = Booster.entries.associateWith { (boosters[it] ?: 0).coerceAtLeast(0) },
         lives = lives.copy(count = lives.count.coerceIn(0, ProgressConfig.MAX_LIVES)),
         dailyReward = dailyReward.copy(claimedInCycle = dailyReward.nextIndex),
+        restoredGarden = restoredGarden.filterTo(mutableSetOf()) { it in GardenFeature.entries.indices },
     )
 }

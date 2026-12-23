@@ -18,6 +18,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import uz.tayanch.candy.ads.AdBanner
 import uz.tayanch.candy.ads.BannerAds
+import uz.tayanch.candy.data.progress.GardenFeature
 import uz.tayanch.candy.ui.components.ScreenContainer
 import uz.tayanch.candy.ui.theme.MapPalette
 import uz.tayanch.candy.ui.theme.UiConfig
@@ -58,6 +59,9 @@ fun MapRoute(
         onDismissDailyReward = viewModel::dismissDailyReward,
         onOpenSettings = onOpenSettings,
         onWatchAdForLife = viewModel::watchAdForLife,
+        onSelectGarden = viewModel::selectGarden,
+        onRestoreGarden = viewModel::restoreGarden,
+        onDismissGarden = viewModel::dismissGarden,
         banner = { modifier -> AdBanner(banners, modifier) },
     )
 }
@@ -73,6 +77,9 @@ fun MapScreen(
     onDismissDailyReward: () -> Unit,
     onOpenSettings: () -> Unit,
     onWatchAdForLife: () -> Unit,
+    onSelectGarden: (GardenFeature) -> Unit,
+    onRestoreGarden: (GardenFeature) -> Unit,
+    onDismissGarden: () -> Unit,
     banner: @Composable (Modifier) -> Unit,
 ) {
     ScreenContainer(
@@ -95,6 +102,7 @@ fun MapScreen(
                     currentLevel = state.currentLevel,
                     reduceEffects = state.reduceEffects,
                     onSelect = onSelect,
+                    onSelectGarden = onSelectGarden,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -125,6 +133,14 @@ fun MapScreen(
             state = daily,
             onClaim = onClaimDailyReward,
             onDismiss = onDismissDailyReward,
+        )
+    }
+    state.garden?.let { garden ->
+        GardenDialog(
+            ui = garden,
+            reduceEffects = state.reduceEffects,
+            onRestore = { onRestoreGarden(garden.garden.feature) },
+            onDismiss = onDismissGarden,
         )
     }
 }

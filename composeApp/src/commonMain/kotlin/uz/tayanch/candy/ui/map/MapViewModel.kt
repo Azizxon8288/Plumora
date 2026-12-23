@@ -16,6 +16,8 @@ import uz.tayanch.candy.data.level.CatalogLevel
 import uz.tayanch.candy.data.level.LevelRepository
 import uz.tayanch.candy.data.progress.Clock
 import uz.tayanch.candy.data.progress.DailyRewardState
+import uz.tayanch.candy.data.progress.GardenFeature
+import uz.tayanch.candy.data.progress.GardenProgress
 import uz.tayanch.candy.data.progress.LevelRecord
 import uz.tayanch.candy.data.progress.PlayerProgress
 import uz.tayanch.candy.data.progress.ProgressConfig
@@ -26,8 +28,14 @@ import uz.tayanch.candy.engine.GameConfig
 import uz.tayanch.candy.engine.Level
 import uz.tayanch.candy.ui.theme.UiConfig
 
-/** One stone on the garden path. */
-data class MapNode(val number: Int, val stars: Int, val isUnlocked: Boolean, val isCurrent: Boolean)
+/** One stone on the garden path; the last stone of a chapter has its [garden] piece beside it. */
+data class MapNode(
+    val number: Int,
+    val stars: Int,
+    val isUnlocked: Boolean,
+    val isCurrent: Boolean,
+    val garden: GardenProgress? = null,
+)
 
 /** What the level start dialog shows. */
 data class LevelPreview(val number: Int, val level: Level, val record: LevelRecord?)
@@ -39,6 +47,9 @@ data class DailyRewardUi(
     val canClaim: Boolean,
     val claimed: Reward?,
 )
+
+/** A garden piece's dialog: the [celebrate]d restoration with its coins, or what restoring it needs. */
+data class GardenDialogUi(val garden: GardenProgress, val celebrate: Boolean)
 
 data class MapUiState(
     /** `null` until the level file is read. */
@@ -52,6 +63,7 @@ data class MapUiState(
     val reduceEffects: Boolean,
     val preview: LevelPreview?,
     val dailyReward: DailyRewardUi?,
+    val garden: GardenDialogUi?,
     /** Consent allows ads and the SDK has started: the banner may load. */
     val adsReady: Boolean,
     val rewardedReady: Boolean,
@@ -76,20 +88,28 @@ class MapViewModel(
     private val selected = MutableStateFlow<Int?>(null)
     private val dailyOpen = MutableStateFlow(false)
     private val claimed = MutableStateFlow<Reward?>(null)
+    private val gardenSelected = MutableStateFlow<GardenFeature?>(null)
     private val rewardedBusy = MutableStateFlow(false)
     private var nodeCache: NodeCache? = null
 
     val uiState: StateFlow<MapUiState> = combine(
         combine(catalog, progress, now, ::Triple),
-        combine(selected, dailyOpen, claimed, ::Triple),
+        combine(selected, dailyOpen, claimed, gardenSelected, ::Dialogs),
         combine(ads.isReady, ads.isRewardedReady, rewardedBusy, ::AdState),
         settings.settings,
-    ) { (levelList, stored, time), (selection, daily, received), adState, preferences ->
-        state(levelList, stored, time, selection, daily, received, preferences.reduceEffects, adState)
+    ) { (levelList, stored, time), dialogs, adState, preferences ->
+        state(levelList, stored, time, dialogs, preferences.reduceEffects, adState)
     }.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
-        initialValue = state(null, null, now.value, null, false, null, false, AdState(ready = false, rewardedReady = false, busy = false)),
+        initialValue = state(
+            levelList = null,
+            stored = null,
+            time = now.value,
+            dialogs = Dialogs(selection = null, daily = false, received = null, garden = null),
+            reduceEffects = false,
+            adState = AdState(ready = false, rewardedReady = false, busy = false),
+        ),
     )
 
     init {
@@ -165,16 +185,32 @@ class MapViewModel(
         }
     }
 
+    /** Opens the dialog of a garden piece: what it needs, or its celebration when it has the stars. */
+    fun selectGarden(feature: GardenFeature) {
+        gardenSelected.value = feature
+    }
+
+    fun dismissGarden() {
+        gardenSelected.value = null
+    }
+
+    /** The celebrated piece is restored and its coins given; asking twice gives them once. */
+    fun restoreGarden(feature: GardenFeature) {
+        gardenSelected.value = null
+        viewModelScope.launch {
+            progress.value = progressRepository.update { it.restoredGardenFeature(feature) ?: it }
+        }
+    }
+
     private fun state(
         levelList: List<CatalogLevel>?,
         stored: PlayerProgress?,
         time: Long,
-        selection: Int?,
-        daily: Boolean,
-        received: Reward?,
+        dialogs: Dialogs,
         reduceEffects: Boolean,
         adState: AdState,
     ): MapUiState {
+        val (selection, daily, received, gardenFeature) = dialogs
         val player = stored ?: PlayerProgress()
         val count = levelList?.size ?: 0
         val current = player.unlockedLevel(count)
@@ -203,11 +239,35 @@ class MapViewModel(
                 canClaim = canClaim,
                 claimed = received,
             ),
+            garden = gardenDialog(levelList, stored, gardenFeature, othersOpen = preview != null || daily),
             adsReady = adState.ready,
             rewardedReady = adState.rewardedReady,
             rewardedBusy = adState.busy,
         )
     }
+
+    /**
+     * The garden dialog: the piece the player tapped, or else, while no other dialog is open, the
+     * first piece whose chapter has the stars but that was not celebrated yet. That one opens by
+     * itself, so a restoration is never missed.
+     */
+    private fun gardenDialog(
+        levelList: List<CatalogLevel>?,
+        stored: PlayerProgress?,
+        selected: GardenFeature?,
+        othersOpen: Boolean,
+    ): GardenDialogUi? {
+        if (levelList == null || stored == null) return null
+        val garden = stored.garden()
+        if (selected != null) {
+            val piece = garden[selected.ordinal]
+            return GardenDialogUi(piece, celebrate = piece.canRestore)
+        }
+        if (othersOpen) return null
+        return garden.firstOrNull { it.canRestore }?.let { GardenDialogUi(it, celebrate = true) }
+    }
+
+    private data class Dialogs(val selection: Int?, val daily: Boolean, val received: Reward?, val garden: GardenFeature?)
 
     private data class AdState(val ready: Boolean, val rewardedReady: Boolean, val busy: Boolean)
 
@@ -225,6 +285,7 @@ class MapViewModel(
                 stars = stored.record(level.number)?.stars ?: 0,
                 isUnlocked = stored.isUnlocked(level.number, levelList.size),
                 isCurrent = level.number == current,
+                garden = GardenFeature.endingAt(level.number)?.let { feature -> stored.garden()[feature.ordinal] },
             )
         }
         nodeCache = NodeCache(levelList, stored, nodes)

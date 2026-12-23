@@ -163,6 +163,19 @@ object UiConfig {
     val BadgePadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
     val LifeHeartSize = 26.dp
     val DailyCheckSize = 22.dp
+
+    /** How far the check of a taken day hangs out of its tile's top corner, clear of the reward. */
+    val DailyCheckOffset = 7.dp
     const val DailyPulseScale = 1.05f
     const val DailyPulseMillis = 900
+
+    /** A garden piece beside the last stone of its chapter, and in its dialog. */
+    val MapGardenSize = 96.dp
+    val MapGardenChipIconSize = 14.dp
+    val MapGardenChipPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+    val GardenDialogArtSize = 132.dp
+    val GardenProgressHeight = 12.dp
+
+    /** How far a garden piece stands from the map's edge, as a share of the width (its centre). */
+    const val MapGardenSide = 0.2f
 }

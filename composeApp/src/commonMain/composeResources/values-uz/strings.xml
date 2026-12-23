@@ -108,4 +108,20 @@
     <string name="level_moves_label">Yurishlar</string>
     <string name="level_best_label">Rekord</string>
     <string name="booster_you_have">Sizda: %1$d</string>
+    <!-- The garden on the map: one piece per chapter of levels, restored by its stars. -->
+    <string name="garden_fountain">Favvora</string>
+    <string name="garden_pomegranate_tree">Anor daraxti</string>
+    <string name="garden_grape_arbor">Uzum soʻrisi</string>
+    <string name="garden_pavilion">Ayvon</string>
+    <string name="garden_apricot_tree">Oʻrik daraxti</string>
+    <string name="garden_pool">Hovuz</string>
+    <string name="garden_restored_title">Bogʻ yana gulladi</string>
+    <string name="garden_restored_message">Yulduzlaringiz bogʻga qaytardi: %1$s.</string>
+    <string name="garden_locked_message">Tiklash uchun %2$d–%3$d-bosqichlarda %1$d ta yulduz yigʻing.</string>
+    <string name="garden_restored_info">Tiklangan: endi bogʻingizni bezab turibdi.</string>
+    <string name="garden_stars_label">Yulduzlar</string>
+    <string name="garden_reward_label">Mukofot</string>
+    <string name="garden_reward_description">Mukofot: %1$d tanga</string>
+    <string name="garden_progress_description">%1$s: yulduzlar %2$d / %3$d</string>
+    <string name="garden_restored_description">%1$s, tiklangan</string>
 </resources>

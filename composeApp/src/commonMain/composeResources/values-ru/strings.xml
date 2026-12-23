@@ -108,4 +108,20 @@
     <string name="level_moves_label">Ходы</string>
     <string name="level_best_label">Рекорд</string>
     <string name="booster_you_have">У вас: %1$d</string>
+    <!-- The garden on the map: one piece per chapter of levels, restored by its stars. -->
+    <string name="garden_fountain">Фонтан</string>
+    <string name="garden_pomegranate_tree">Гранатовое дерево</string>
+    <string name="garden_grape_arbor">Виноградная арка</string>
+    <string name="garden_pavilion">Айван</string>
+    <string name="garden_apricot_tree">Абрикосовое дерево</string>
+    <string name="garden_pool">Хауз</string>
+    <string name="garden_restored_title">Сад снова цветёт</string>
+    <string name="garden_restored_message">Ваши звёзды вернули саду: %1$s.</string>
+    <string name="garden_locked_message">Соберите %1$d звёзд на уровнях %2$d–%3$d, чтобы восстановить.</string>
+    <string name="garden_restored_info">Восстановлено и украшает ваш сад.</string>
+    <string name="garden_stars_label">Звёзды</string>
+    <string name="garden_reward_label">Награда</string>
+    <string name="garden_reward_description">Награда: %1$d монет</string>
+    <string name="garden_progress_description">%1$s: звёзды %2$d из %3$d</string>
+    <string name="garden_restored_description">%1$s, восстановлено</string>
 </resources>

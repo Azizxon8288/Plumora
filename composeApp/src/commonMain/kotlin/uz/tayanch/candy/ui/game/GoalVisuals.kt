@@ -3,6 +3,7 @@ package uz.tayanch.candy.ui.game
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import org.jetbrains.compose.resources.StringResource
 import uz.tayanch.candy.engine.GameConfig
@@ -21,6 +22,7 @@ import uz.tayanch.candy.resources.piece_plum
 import uz.tayanch.candy.resources.piece_pomegranate
 import uz.tayanch.candy.ui.components.StarIcon
 import uz.tayanch.candy.ui.game.board.BlockerRenderer
+import uz.tayanch.candy.ui.game.board.BoardPalette
 import uz.tayanch.candy.ui.game.board.PieceRenderer
 import kotlin.math.roundToInt
 
@@ -31,7 +33,10 @@ internal fun GoalIcon(goal: LevelGoal, pieces: PieceRenderer, blockers: BlockerR
         is LevelGoal.Collect -> Canvas(modifier) {
             with(pieces) { drawPiece(goal.type, Special.NONE, Offset.Zero, size.minDimension.roundToInt(), alpha = 1f) }
         }
+        // Ice is see-through, so the icon shows it on a board cell, as on the board, or it fades
+        // into a light background.
         is LevelGoal.ClearIce -> Canvas(modifier) {
+            drawRoundRect(BoardPalette.TileFrame, cornerRadius = CornerRadius(size.minDimension * ICE_ICON_CORNER))
             with(blockers) { drawIce(GameConfig.MAX_ICE_LAYERS, Offset.Zero, size.minDimension.roundToInt()) }
         }
         is LevelGoal.BreakCrates -> Canvas(modifier) {
@@ -56,3 +61,6 @@ internal fun pieceName(type: PieceType): StringResource = when (type) {
     PieceType.CHERRY -> Res.string.piece_cherry
     PieceType.PLUM -> Res.string.piece_plum
 }
+
+/** The corner of the cell behind the ice icon, as a share of its side. */
+private const val ICE_ICON_CORNER = 0.16f

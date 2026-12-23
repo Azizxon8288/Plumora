@@ -46,7 +46,7 @@
     <string name="daily_reward_message">Come every day: the gifts go round a 7-day cycle.</string>
     <string name="daily_reward_day">Day %1$d</string>
     <string name="daily_reward_received">Gift received! The next one comes tomorrow.</string>
-    <string name="daily_reward_come_back">Today\'s gift is already yours. Come back tomorrow.</string>
+    <string name="daily_reward_come_back">Today’s gift is already yours. Come back tomorrow.</string>
     <string name="action_claim">Claim</string>
     <string name="action_close">Close</string>
     <string name="level_locked_description">Level %1$d, locked</string>
@@ -89,23 +89,39 @@
     <string name="privacy_policy_updated">Last updated: 22 December 2026</string>
     <string name="privacy_policy_intro">Plumora is an offline puzzle game. It has no accounts and no sign-in, and its developer runs no servers: your game data is never sent to us. The app shows ads from Google AdMob, and Google collects some data for them, as described below.</string>
     <string name="privacy_policy_device_title">Data kept on your device</string>
-    <string name="privacy_policy_device_body">Your progress (levels, stars, coins, boosters, lives and an unfinished level) and your settings (music, sound, vibration, effects) are stored only in the app\'s storage on your device. If your device backup is turned on, the operating system may include them in your own backup.</string>
+    <string name="privacy_policy_device_body">Your progress (levels, stars, coins, boosters, lives and an unfinished level) and your settings (music, sound, vibration, effects) are stored only in the app’s storage on your device. If your device backup is turned on, the operating system may include them in your own backup.</string>
     <string name="privacy_policy_ads_title">Ads by Google AdMob</string>
-    <string name="privacy_policy_ads_body">Plumora shows banner, full-screen and rewarded ads through the Google Mobile Ads SDK. For advertising, analytics and fraud prevention, Google may collect:\n• your IP address, which can show your approximate location;\n• device identifiers, such as the Android advertising ID or, if you allow tracking on iOS, the advertising identifier (IDFA);\n• how you interact with ads and the app, such as app launches, taps and video views;\n• diagnostic and performance data, such as crash logs and app launch time.\nThis data is encrypted in transit. How Google uses it: policies.google.com/technologies/partner-sites. Google\'s privacy policy: policies.google.com/privacy.</string>
+    <string name="privacy_policy_ads_body">Plumora shows banner, full-screen and rewarded ads through the Google Mobile Ads SDK. For advertising, analytics and fraud prevention, Google may collect:\n• your IP address, which can show your approximate location;\n• device identifiers, such as the Android advertising ID or, if you allow tracking on iOS, the advertising identifier (IDFA);\n• how you interact with ads and the app, such as app launches, taps and video views;\n• diagnostic and performance data, such as crash logs and app launch time.\nThis data is encrypted in transit. How Google uses it: policies.google.com/technologies/partner-sites. Google’s privacy policy: policies.google.com/privacy.</string>
     <string name="privacy_policy_choices_title">Your choices</string>
-    <string name="privacy_policy_choices_body">Where the law requires it (for example in the EEA and the UK), Plumora asks for your consent to personalised ads with Google\'s consent form; you can change your choice at any time in Settings → Privacy settings. On iOS, the app asks whether it may track you; if you decline, the advertising identifier is not used. You can reset or delete the Android advertising ID in the system settings, and turn off tracking on iOS in Settings → Privacy &amp; Security → Tracking.</string>
+    <string name="privacy_policy_choices_body">Where the law requires it (for example in the EEA and the UK), Plumora asks for your consent to personalised ads with Google’s consent form; you can change your choice at any time in Settings → Privacy settings. On iOS, the app asks whether it may track you; if you decline, the advertising identifier is not used. You can reset or delete the Android advertising ID in the system settings, and turn off tracking on iOS in Settings → Privacy &amp; Security → Tracking.</string>
     <string name="privacy_policy_children_title">Age</string>
     <string name="privacy_policy_children_body">Plumora is meant for people aged 13 and over and is not directed at children under 13.</string>
     <string name="privacy_policy_retention_title">Keeping and deleting data</string>
-    <string name="privacy_policy_retention_body">The data on your device stays there until you delete the app or clear its data, which removes it for good. The developer holds no data about you, so there is nothing to delete on our side. Data collected by Google is kept under Google\'s policies.</string>
+    <string name="privacy_policy_retention_body">The data on your device stays there until you delete the app or clear its data, which removes it for good. The developer holds no data about you, so there is nothing to delete on our side. Data collected by Google is kept under Google’s policies.</string>
     <string name="privacy_policy_changes_title">Changes</string>
     <string name="privacy_policy_changes_body">If this policy changes, the new version will be published here with a new date.</string>
     <string name="privacy_policy_contact_title">Contact</string>
-    <string name="privacy_policy_contact_body">Questions about this policy: write to the developer contact shown on Plumora\'s page in Google Play or the App Store.</string>
+    <string name="privacy_policy_contact_body">Questions about this policy: write to the developer contact shown on Plumora’s page in Google Play or the App Store.</string>
     <!-- Labels of the framed tiles in dialogs. -->
     <string name="result_score_label">Score</string>
     <string name="result_coins_label">Coins</string>
     <string name="level_moves_label">Moves</string>
     <string name="level_best_label">Best</string>
     <string name="booster_you_have">You have: %1$d</string>
+    <!-- The garden on the map: one piece per chapter of levels, restored by its stars. -->
+    <string name="garden_fountain">Fountain</string>
+    <string name="garden_pomegranate_tree">Pomegranate tree</string>
+    <string name="garden_grape_arbor">Grape arbor</string>
+    <string name="garden_pavilion">Pavilion</string>
+    <string name="garden_apricot_tree">Apricot tree</string>
+    <string name="garden_pool">Garden pool</string>
+    <string name="garden_restored_title">The garden blooms again</string>
+    <string name="garden_restored_message">Your stars have brought back a piece of the garden: %1$s.</string>
+    <string name="garden_locked_message">Collect %1$d stars in levels %2$d–%3$d to restore it.</string>
+    <string name="garden_restored_info">Restored: it adorns your garden now.</string>
+    <string name="garden_stars_label">Stars</string>
+    <string name="garden_reward_label">Reward</string>
+    <string name="garden_reward_description">Reward: %1$d coins</string>
+    <string name="garden_progress_description">%1$s: stars %2$d of %3$d</string>
+    <string name="garden_restored_description">%1$s, restored</string>
 </resources>

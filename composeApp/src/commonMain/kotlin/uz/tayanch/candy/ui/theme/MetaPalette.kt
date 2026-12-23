@@ -92,3 +92,33 @@ internal object ButtonPalette {
     val DisabledEdge = Color(0xFFC6B9A0)
     val DisabledContent = Color(0xFF8A7C66)
 }
+
+/** Colours of the garden pieces on the map: stone, water, wood, leaves, fruit and tiles. */
+internal object GardenArtPalette {
+    val Shadow = Color(0x2E3B5D2A)
+    val Stone = Color(0xFFEDE3CC)
+    val StoneDark = Color(0xFFC2B190)
+    val Water = Color(0xFF5DB8DA)
+    val WaterLight = Color(0xFFBDEBFA)
+    val Wood = Color(0xFF8A5A33)
+    val WoodLight = Color(0xFFA8754A)
+    val WoodDark = Color(0xFF6B4423)
+    val Leaf = Color(0xFF6FAE52)
+    val LeafDark = Color(0xFF4E8A3A)
+    val LeafLight = Color(0xFF9ACD72)
+    val Pomegranate = Color(0xFFC8283F)
+    val PomegranateDark = Color(0xFF8E1A2F)
+    val Grape = Color(0xFF6B3FA0)
+    val GrapeLight = Color(0xFF9C74CF)
+    val Apricot = Color(0xFFF39A2B)
+    val ApricotLight = Color(0xFFFFD08A)
+    val Blossom = Color(0xFFF5A3B5)
+    val Roof = GardenTeal
+    val RoofLight = Color(0xFF3FA39B)
+    val RoofDark = Color(0xFF165753)
+    val Gold = Color(0xFFE3A81F)
+    val Rug = Pomegranate
+
+    /** The star counter under a piece not restored yet. */
+    val Chip = Color(0xE6FFFFFF)
+}

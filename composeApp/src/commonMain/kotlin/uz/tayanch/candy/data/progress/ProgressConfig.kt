@@ -4,7 +4,7 @@ package uz.tayanch.candy.data.progress
 object ProgressConfig {
 
     /** Version of the stored progress; raised whenever its shape changes. */
-    const val CURRENT_VERSION: Int = 1
+    const val CURRENT_VERSION: Int = 2
 
     const val MAX_LIVES: Int = 5
     private const val LIFE_REFILL_MINUTES = 30L

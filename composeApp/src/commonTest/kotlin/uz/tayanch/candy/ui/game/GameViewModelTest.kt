@@ -1,18 +1,11 @@
 package uz.tayanch.candy.ui.game
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -22,16 +15,17 @@ import kotlinx.coroutines.test.setMain
 import uz.tayanch.candy.ads.AdConfig
 import uz.tayanch.candy.ads.AdService
 import uz.tayanch.candy.ads.FakeAdsManager
-import uz.tayanch.candy.audio.AudioPlayer
 import uz.tayanch.candy.audio.GameAudio
-import uz.tayanch.candy.audio.Haptics
 import uz.tayanch.candy.data.level.LevelRepository
 import uz.tayanch.candy.data.progress.Booster
-import uz.tayanch.candy.data.progress.Clock
 import uz.tayanch.candy.data.progress.ProgressConfig
 import uz.tayanch.candy.data.progress.ProgressRepository
 import uz.tayanch.candy.data.settings.SettingsRepository
 import uz.tayanch.candy.engine.LevelStatus
+import uz.tayanch.candy.ui.FixedClock
+import uz.tayanch.candy.ui.MemoryDataStore
+import uz.tayanch.candy.ui.NoHaptics
+import uz.tayanch.candy.ui.SilentPlayer
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -51,7 +45,7 @@ import kotlin.test.assertTrue
 class GameViewModelTest {
 
     private val store = MemoryDataStore()
-    private val clock = TestClock()
+    private val clock = FixedClock(NOW)
     private val ads = FakeAdsManager()
     private val created = mutableListOf<GameViewModel>()
 
@@ -190,43 +184,6 @@ class GameViewModelTest {
         val hint = checkNotNull(session(game).hint) { "the level has no move left" }
         game.onIntent(GameIntent.SwapPieces(hint.first, hint.second))
         advanceUntilIdle()
-    }
-
-    /** DataStore without a file: each change is applied in one step, in order. */
-    private class MemoryDataStore : DataStore<Preferences> {
-        private val state = MutableStateFlow(emptyPreferences())
-        private val mutex = Mutex()
-
-        override val data: Flow<Preferences> = state
-
-        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
-            mutex.withLock { transform(state.value).also { state.value = it } }
-    }
-
-    private class TestClock : Clock {
-        override fun nowMillis(): Long = NOW
-
-        override fun utcOffsetMillis(atMillis: Long): Long = 0
-    }
-
-    private class SilentPlayer : AudioPlayer {
-        override fun loadEffect(sound: Int, uri: String, voices: Int) = Unit
-
-        override fun playEffect(sound: Int) = Unit
-
-        override fun stopEffects() = Unit
-
-        override fun loadMusic(uri: String, volume: Float) = Unit
-
-        override fun playMusic() = Unit
-
-        override fun pauseMusic() = Unit
-    }
-
-    private class NoHaptics : Haptics {
-        override fun light() = Unit
-
-        override fun success() = Unit
     }
 
     private companion object {

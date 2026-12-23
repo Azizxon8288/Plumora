@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -42,12 +45,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import uz.tayanch.candy.audio.withClickSound
+import uz.tayanch.candy.data.progress.GardenConfig
+import uz.tayanch.candy.data.progress.GardenFeature
+import uz.tayanch.candy.data.progress.GardenProgress
 import uz.tayanch.candy.engine.GameConfig
 import uz.tayanch.candy.resources.Res
+import uz.tayanch.candy.resources.garden_progress_description
+import uz.tayanch.candy.resources.garden_restored_description
+import uz.tayanch.candy.resources.goal_count
 import uz.tayanch.candy.resources.level_locked_description
 import uz.tayanch.candy.resources.level_node_description
 import uz.tayanch.candy.ui.components.LockIcon
 import uz.tayanch.candy.ui.components.StarIcon
+import uz.tayanch.candy.ui.theme.GardenArtPalette
 import uz.tayanch.candy.ui.theme.MapPalette
 import uz.tayanch.candy.ui.theme.UiConfig
 import uz.tayanch.candy.ui.theme.withFontScaleAtMost
@@ -66,6 +76,7 @@ fun GardenPath(
     currentLevel: Int,
     reduceEffects: Boolean,
     onSelect: (Int) -> Unit,
+    onSelectGarden: (GardenFeature) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -87,6 +98,7 @@ fun GardenPath(
                 node = node,
                 reduceEffects = reduceEffects,
                 onSelect = onSelect,
+                onSelectGarden = onSelectGarden,
             )
         }
     }
@@ -100,7 +112,9 @@ private fun PathRow(
     node: MapNode,
     reduceEffects: Boolean,
     onSelect: (Int) -> Unit,
+    onSelectGarden: (GardenFeature) -> Unit,
 ) {
+    val garden = node.garden
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -123,15 +137,17 @@ private fun PathRow(
                 // Flat ends: the pieces of neighbouring rows meet edge to edge without overlapping.
                 val edge = Stroke(pathWidth + 2 * UiConfig.MapPathEdgeWidth.toPx(), cap = StrokeCap.Butt, join = StrokeJoin.Round)
                 val stone = Stroke(pathWidth, cap = StrokeCap.Butt, join = StrokeJoin.Round)
-                // A bush on the side away from the stone, its size varying from row to row.
-                val stoneOnRight = pathX(index.toFloat(), width) > width / 2
-                val bushX = if (stoneOnRight) width * BUSH_SIDE else width * (1 - BUSH_SIDE)
+                // A bush on the side away from the stone, its size varying from row to row; the
+                // last stone of a chapter has its garden piece there instead.
+                val hasBush = garden == null
+                val bushX = sideX(index, width, BUSH_SIDE)
                 val bushY = height * BUSH_HEIGHT
                 val bushRadius = height * (BUSH_RADIUS + BUSH_RADIUS_STEP * (index % BUSH_SIZES))
                 val hasBlossom = index % BLOSSOM_EVERY == 0
                 onDrawBehind {
                     drawPath(path, MapPalette.PathEdge, style = edge)
                     drawPath(path, MapPalette.Path, style = stone)
+                    if (!hasBush) return@onDrawBehind
                     drawCircle(MapPalette.BushDark, bushRadius, center = Offset(bushX, bushY))
                     drawCircle(MapPalette.Bush, bushRadius * BUSH_LOBE, center = Offset(bushX - bushRadius * BUSH_LOBE_SHIFT, bushY - bushRadius * BUSH_LOBE_SHIFT))
                     drawCircle(MapPalette.Bush, bushRadius * BUSH_LOBE, center = Offset(bushX + bushRadius * BUSH_LOBE_SHIFT, bushY - bushRadius * BUSH_LOBE_SHIFT / 2))
@@ -142,6 +158,13 @@ private fun PathRow(
                 }
             },
     ) {
+        if (garden != null) {
+            GardenSpot(
+                garden = garden,
+                onSelect = onSelectGarden,
+                modifier = Modifier.besidePath(index),
+            )
+        }
         LevelStone(
             node = node,
             reduceEffects = reduceEffects,
@@ -206,6 +229,51 @@ private fun LevelStone(
     }
 }
 
+/**
+ * A garden piece: in colour once restored, otherwise faded, with the stars its chapter has out
+ * of those it needs. A tap opens its dialog.
+ */
+@Composable
+private fun GardenSpot(garden: GardenProgress, onSelect: (GardenFeature) -> Unit, modifier: Modifier) {
+    val name = stringResource(gardenName(garden.feature))
+    val description = if (garden.restored) {
+        stringResource(Res.string.garden_restored_description, name)
+    } else {
+        stringResource(Res.string.garden_progress_description, name, garden.stars, GardenConfig.STARS_TO_RESTORE)
+    }
+    val onClick = withClickSound { onSelect(garden.feature) }
+    Box(
+        modifier = modifier
+            .size(UiConfig.MapGardenSize)
+            .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = description },
+    ) {
+        GardenArt(garden.feature, restored = garden.restored, modifier = Modifier.fillMaxSize())
+        if (!garden.restored) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(UiConfig.SmallSpacing),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .background(GardenArtPalette.Chip, CircleShape)
+                    .padding(UiConfig.MapGardenChipPadding),
+            ) {
+                StarIcon(filled = true, modifier = Modifier.size(UiConfig.MapGardenChipIconSize))
+                Text(
+                    text = stringResource(
+                        Res.string.goal_count,
+                        garden.stars.coerceAtMost(GardenConfig.STARS_TO_RESTORE),
+                        GardenConfig.STARS_TO_RESTORE,
+                    ),
+                    style = MaterialTheme.typography.labelMedium.withFontScaleAtMost(),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
 /** The current stone breathes gently; the scale is read in the draw phase only. */
 @Composable
 private fun Modifier.pulse(): Modifier {
@@ -236,6 +304,22 @@ private fun Modifier.onPath(index: Int, yOffset: Dp = 0.dp): Modifier = layout {
         }
         placeable.place(x.roundToInt(), y.roundToInt())
     }
+}
+
+/** Places the element in the middle of row [index], on the side away from its stone. */
+private fun Modifier.besidePath(index: Int): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+    layout(constraints.maxWidth, constraints.maxHeight) {
+        val x = sideX(index, constraints.maxWidth.toFloat(), UiConfig.MapGardenSide) - placeable.width / 2f
+        val y = (constraints.maxHeight - placeable.height) / 2f
+        placeable.place(x.roundToInt(), y.roundToInt())
+    }
+}
+
+/** A point [side] (share of the width) in from the edge away from row [index]'s stone. */
+private fun sideX(index: Int, width: Float, side: Float): Float {
+    val stoneOnRight = pathX(index.toFloat(), width) > width / 2
+    return if (stoneOnRight) width * side else width * (1 - side)
 }
 
 /** Where the path crosses row [position] (fractions between rows too) on a map [width] wide. */

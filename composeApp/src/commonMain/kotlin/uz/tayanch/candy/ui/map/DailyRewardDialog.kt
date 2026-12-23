@@ -152,8 +152,8 @@ private fun DayTile(day: Int, state: DailyRewardUi, pulse: State<Float>?, modifi
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .offset(x = UiConfig.SmallSpacing, y = UiConfig.SmallSpacing)
+                    .align(Alignment.TopEnd)
+                    .offset(x = UiConfig.DailyCheckOffset, y = -UiConfig.DailyCheckOffset)
                     .size(UiConfig.DailyCheckSize)
                     .background(MaterialTheme.colorScheme.primary, CircleShape)
                     .padding(UiConfig.SmallSpacing),
