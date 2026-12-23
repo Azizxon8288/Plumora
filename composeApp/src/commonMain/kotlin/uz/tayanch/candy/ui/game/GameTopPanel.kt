@@ -1,6 +1,5 @@
 package uz.tayanch.candy.ui.game
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,9 +25,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
@@ -49,6 +45,8 @@ import uz.tayanch.candy.resources.goal_count
 import uz.tayanch.candy.resources.goal_description
 import uz.tayanch.candy.resources.level_title
 import uz.tayanch.candy.resources.stars_description
+import uz.tayanch.candy.ui.components.CheckIcon
+import uz.tayanch.candy.ui.components.PauseIcon
 import uz.tayanch.candy.ui.game.board.BlockerRenderer
 import uz.tayanch.candy.ui.game.board.HudState
 import uz.tayanch.candy.ui.game.board.PieceRenderer
@@ -144,17 +142,7 @@ private fun PauseButton(enabled: Boolean, onPause: () -> Unit) {
         enabled = enabled,
         modifier = Modifier.semantics { contentDescription = label },
     ) {
-        Canvas(Modifier.size(UiConfig.PauseIconSize)) {
-            val barWidth = size.width * PAUSE_BAR_SHARE
-            val corner = CornerRadius(barWidth / 2)
-            drawRoundRect(color, Offset(size.width * PAUSE_BAR_INSET, 0f), Size(barWidth, size.height), corner)
-            drawRoundRect(
-                color,
-                Offset(size.width * (1 - PAUSE_BAR_INSET) - barWidth, 0f),
-                Size(barWidth, size.height),
-                corner,
-            )
-        }
+        PauseIcon(color, Modifier.size(UiConfig.PauseIconSize))
     }
 }
 
@@ -176,7 +164,7 @@ private fun GoalChip(
     ) {
         GoalIcon(goal, pieces, blockers, Modifier.size(UiConfig.GoalIconSize))
         if (complete) {
-            CheckMark(MaterialTheme.colorScheme.primary, Modifier.size(UiConfig.CheckMarkSize))
+            CheckIcon(MaterialTheme.colorScheme.primary, Modifier.size(UiConfig.CheckMarkSize))
         } else {
             Text(
                 text = stringResource(Res.string.goal_count, current, goal.target),
@@ -185,21 +173,6 @@ private fun GoalChip(
             )
         }
     }
-}
-
-@Composable
-private fun CheckMark(color: Color, modifier: Modifier) {
-    Spacer(
-        modifier.drawWithCache {
-            val check = Path().apply {
-                moveTo(size.width * CHECK_START_X, size.height * CHECK_START_Y)
-                lineTo(size.width * CHECK_MIDDLE_X, size.height * CHECK_MIDDLE_Y)
-                lineTo(size.width * CHECK_END_X, size.height * CHECK_END_Y)
-            }
-            val stroke = Stroke(size.minDimension * CHECK_STROKE_SHARE, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            onDrawBehind { drawPath(check, color, style = stroke) }
-        },
-    )
 }
 
 /**
@@ -244,15 +217,6 @@ private fun StarBar(score: IntState, stars: StarScores, modifier: Modifier) {
     )
 }
 
-private const val PAUSE_BAR_SHARE = 0.28f
-private const val PAUSE_BAR_INSET = 0.12f
 private const val STAR_CORNERS = 5
 private const val STAR_INNER_SHARE = 0.22f
 private const val STAR_OUTLINE_SHARE = 0.06f
-private const val CHECK_STROKE_SHARE = 0.16f
-private const val CHECK_START_X = 0.15f
-private const val CHECK_START_Y = 0.55f
-private const val CHECK_MIDDLE_X = 0.42f
-private const val CHECK_MIDDLE_Y = 0.8f
-private const val CHECK_END_X = 0.88f
-private const val CHECK_END_Y = 0.22f

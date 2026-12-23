@@ -102,4 +102,10 @@
     <string name="privacy_policy_changes_body">Siyosat oʻzgarsa, yangi versiya shu yerda yangi sana bilan eʼlon qilinadi.</string>
     <string name="privacy_policy_contact_title">Aloqa</string>
     <string name="privacy_policy_contact_body">Bu siyosat boʻyicha savollar: Plumoraʼning Google Play yoki App Store sahifasida koʻrsatilgan dasturchi kontaktiga yozing.</string>
+    <!-- Labels of the framed tiles in dialogs. -->
+    <string name="result_score_label">Ochko</string>
+    <string name="result_coins_label">Tangalar</string>
+    <string name="level_moves_label">Yurishlar</string>
+    <string name="level_best_label">Rekord</string>
+    <string name="booster_you_have">Sizda: %1$d</string>
 </resources>

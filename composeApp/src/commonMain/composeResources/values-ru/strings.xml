@@ -102,4 +102,10 @@
     <string name="privacy_policy_changes_body">Если политика изменится, новая версия будет опубликована здесь с новой датой.</string>
     <string name="privacy_policy_contact_title">Контакты</string>
     <string name="privacy_policy_contact_body">Вопросы об этой политике: напишите на контакт разработчика, указанный на странице Plumora в Google Play или App Store.</string>
+    <!-- Labels of the framed tiles in dialogs. -->
+    <string name="result_score_label">Очки</string>
+    <string name="result_coins_label">Монеты</string>
+    <string name="level_moves_label">Ходы</string>
+    <string name="level_best_label">Рекорд</string>
+    <string name="booster_you_have">У вас: %1$d</string>
 </resources>

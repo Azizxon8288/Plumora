@@ -1,0 +1,10 @@
+<resources>
+    <!--
+        The game has its own light palette. forceDarkAllowed (inherited as true from the system
+        light theme) would let Android 10+ darken it automatically in dark mode; it is turned off.
+    -->
+    <style name="Theme.Plumora" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/plumora_background</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

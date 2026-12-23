@@ -32,6 +32,17 @@ object UiConfig {
     val ButtonContentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp)
     val ButtonBorderWidth = 2.dp
 
+    /** Buttons stand on a darker base, as if raised; pressing pushes the face down onto it. */
+    val ButtonEdgeHeight = 4.dp
+    val ButtonShineInset = 3.dp
+    val ButtonIconSize = 22.dp
+
+    /** Share of the face's height covered by the soft highlight at its top. */
+    const val ButtonShineShare = 0.5f
+
+    /** Offset of the thin shadow under button text, in pixels. */
+    const val ButtonTextShadowOffset = 2f
+
     /** A pressed button shrinks slightly, as if pushed into the screen. */
     const val ButtonPressedScale = 0.96f
     const val ButtonRestScale = 1f
@@ -39,6 +50,29 @@ object UiConfig {
     val DialogMaxWidth = 420.dp
     val DialogPadding = 24.dp
     val DialogShadowElevation = 12.dp
+
+    // Dialogs: a framed card with a medallion on its top edge, grown in with a soft bounce.
+    val DialogScreenMargin = 20.dp
+    val DialogFrameWidth = 3.dp
+    val DialogInnerFrameInset = 8.dp
+    val DialogInnerFrameWidth = 1.dp
+    val DialogCornerOrnamentSize = 5.dp
+    val DialogMedallionSize = 84.dp
+    val DialogMedallionRing = 6.dp
+    val DialogMedallionElevation = 6.dp
+    val DialogEmblemSize = 44.dp
+    val DialogButtonSpacing = 10.dp
+    const val DialogEnterScale = 0.82f
+
+    /** The slowly turning rays behind the medallion of a won level. */
+    val DialogRaysSize = 168.dp
+    const val DialogRaysCount = 14
+    const val DialogRaysTurnMillis = 14_000
+
+    /** The girih line under a dialog's title. */
+    val OrnamentDividerHeight = 12.dp
+    val OrnamentLineWidth = 1.5.dp
+    const val OrnamentDividerWidthShare = 0.7f
 
     /** How long the splash screen stays before the map opens. */
     const val SplashDurationMillis = 1_200L
@@ -115,4 +149,20 @@ object UiConfig {
     val BoosterBadgeMinSize = 22.dp
     val DailyTileIconSize = 22.dp
     val CardBorderWidth = 2.dp
+
+    /** Stars of a result: the middle one larger, the side ones lower, popping in one by one. */
+    val ResultStarSize = 56.dp
+    const val ResultSideStarScale = 0.78f
+    const val ResultSideStarDropShare = 0.25f
+    const val StarPopFirstDelayMillis = 250L
+    const val StarPopStepMillis = 300L
+
+    /** Small framed tiles in dialogs: score, coins, moves, goals. */
+    val TileBorderWidth = 1.dp
+    val TilePadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+    val BadgePadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
+    val LifeHeartSize = 26.dp
+    val DailyCheckSize = 22.dp
+    const val DailyPulseScale = 1.05f
+    const val DailyPulseMillis = 900
 }

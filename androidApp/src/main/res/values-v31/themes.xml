@@ -7,5 +7,7 @@
         <item name="android:windowBackground">@color/plumora_background</item>
         <item name="android:windowSplashScreenBackground">@color/plumora_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <!-- No automatic darkening in dark mode, as in values-v29. -->
+        <item name="android:forceDarkAllowed">false</item>
     </style>
 </resources>

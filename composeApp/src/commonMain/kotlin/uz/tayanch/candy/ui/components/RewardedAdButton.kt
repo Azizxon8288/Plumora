@@ -3,6 +3,7 @@ package uz.tayanch.candy.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,8 +16,8 @@ import uz.tayanch.candy.resources.ad_not_ready
 import uz.tayanch.candy.ui.theme.UiConfig
 
 /**
- * The player's own choice to watch a rewarded ad. Until an ad is loaded the button is
- * disabled and says why; while an ad is on its way it waits.
+ * The player's own choice to watch a rewarded ad: a gold button with a video sign. Until an
+ * ad is loaded the button is disabled and says why; while an ad is on its way it waits.
  */
 @Composable
 fun RewardedAdButton(
@@ -34,9 +35,10 @@ fun RewardedAdButton(
         PlumoraButton(
             text = text,
             onClick = onClick,
-            style = PlumoraButtonStyle.Secondary,
+            style = PlumoraButtonStyle.Accent,
             enabled = ready && !busy,
             modifier = Modifier.fillMaxWidth(),
+            leadingIcon = { color -> VideoIcon(color, Modifier.size(UiConfig.ButtonIconSize)) },
         )
         if (!ready) {
             Text(

@@ -32,18 +32,160 @@ fun HeartIcon(modifier: Modifier = Modifier, color: Color = GameIconPalette.Hear
         modifier.drawWithCache {
             val w = size.width
             val h = size.height
-            val heart = Path().apply {
-                moveTo(w * HALF, h * HEART_BOTTOM)
-                cubicTo(w * HEART_SIDE_LOW, h * HEART_SIDE_LOW_Y, 0f, h * HEART_SIDE_Y, w * HEART_LOBE_X, h * HEART_LOBE_TOP)
-                cubicTo(w * HEART_INNER_X, h * HEART_LOBE_INNER_TOP, w * HALF, h * HEART_DIP_HIGH, w * HALF, h * HEART_DIP)
-                cubicTo(w * HALF, h * HEART_DIP_HIGH, w * (1 - HEART_INNER_X), h * HEART_LOBE_INNER_TOP, w * (1 - HEART_LOBE_X), h * HEART_LOBE_TOP)
-                cubicTo(w, h * HEART_SIDE_Y, w * (1 - HEART_SIDE_LOW), h * HEART_SIDE_LOW_Y, w * HALF, h * HEART_BOTTOM)
-                close()
-            }
+            val heart = heartPath(w, h)
             val shine = Offset(w * HEART_SHINE_X, h * HEART_SHINE_Y)
             onDrawBehind {
                 drawPath(heart, color)
                 drawCircle(GameIconPalette.Shine, radius = w * SHINE_RADIUS, center = shine)
+            }
+        },
+    )
+}
+
+/** A heart split by a crack: a life lost. The crack shows the [crackColor] behind it. */
+@Composable
+fun BrokenHeartIcon(color: Color, crackColor: Color, modifier: Modifier = Modifier) {
+    Spacer(
+        modifier.drawWithCache {
+            val w = size.width
+            val h = size.height
+            val heart = heartPath(w, h)
+            val crack = Path().apply {
+                moveTo(w * HALF, h * HEART_DIP)
+                CRACK_POINTS.forEach { (x, y) -> lineTo(w * x, h * y) }
+            }
+            val crackStroke = Stroke(w * CRACK_STROKE, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            onDrawBehind {
+                drawPath(heart, color)
+                drawPath(crack, crackColor, style = crackStroke)
+            }
+        },
+    )
+}
+
+private fun heartPath(w: Float, h: Float): Path = Path().apply {
+    moveTo(w * HALF, h * HEART_BOTTOM)
+    cubicTo(w * HEART_SIDE_LOW, h * HEART_SIDE_LOW_Y, 0f, h * HEART_SIDE_Y, w * HEART_LOBE_X, h * HEART_LOBE_TOP)
+    cubicTo(w * HEART_INNER_X, h * HEART_LOBE_INNER_TOP, w * HALF, h * HEART_DIP_HIGH, w * HALF, h * HEART_DIP)
+    cubicTo(w * HALF, h * HEART_DIP_HIGH, w * (1 - HEART_INNER_X), h * HEART_LOBE_INNER_TOP, w * (1 - HEART_LOBE_X), h * HEART_LOBE_TOP)
+    cubicTo(w, h * HEART_SIDE_Y, w * (1 - HEART_SIDE_LOW), h * HEART_SIDE_LOW_Y, w * HALF, h * HEART_BOTTOM)
+    close()
+}
+
+/** Two rounded bars: pause. */
+@Composable
+fun PauseIcon(color: Color, modifier: Modifier = Modifier) {
+    Spacer(
+        modifier.drawWithCache {
+            val barWidth = size.width * PAUSE_BAR_SHARE
+            val corner = CornerRadius(barWidth / 2)
+            val barSize = Size(barWidth, size.height)
+            val left = Offset(size.width * PAUSE_BAR_INSET, 0f)
+            val right = Offset(size.width * (1 - PAUSE_BAR_INSET) - barWidth, 0f)
+            onDrawBehind {
+                drawRoundRect(color, left, barSize, corner)
+                drawRoundRect(color, right, barSize, corner)
+            }
+        },
+    )
+}
+
+/** A tick: done. */
+@Composable
+fun CheckIcon(color: Color, modifier: Modifier = Modifier) {
+    Spacer(
+        modifier.drawWithCache {
+            val check = Path().apply {
+                moveTo(size.width * CHECK_START_X, size.height * CHECK_START_Y)
+                lineTo(size.width * CHECK_MIDDLE_X, size.height * CHECK_MIDDLE_Y)
+                lineTo(size.width * CHECK_END_X, size.height * CHECK_END_Y)
+            }
+            val stroke = Stroke(size.minDimension * CHECK_STROKE_SHARE, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            onDrawBehind { drawPath(check, color, style = stroke) }
+        },
+    )
+}
+
+/** A pointed garden archway, the way out: leaving a level. */
+@Composable
+fun ArchIcon(color: Color, modifier: Modifier = Modifier) {
+    Spacer(
+        modifier.drawWithCache {
+            val w = size.width
+            val h = size.height
+            val outer = archPath(w, h, ARCH_SIDE, 0f)
+            val inner = archPath(w, h, ARCH_INNER_SIDE, ARCH_INNER_TOP)
+            val frame = Stroke(w * ARCH_STROKE, join = StrokeJoin.Round)
+            val doorway = color.copy(alpha = ARCH_DOORWAY_ALPHA)
+            onDrawBehind {
+                drawPath(inner, doorway)
+                drawPath(outer, color, style = frame)
+            }
+        },
+    )
+}
+
+/** An ogee arch from [side] (share of the width) to the apex at [top] (share of the height). */
+private fun archPath(w: Float, h: Float, side: Float, top: Float): Path = Path().apply {
+    val shoulder = h * (top + (1 - top) * ARCH_SHOULDER)
+    moveTo(w * side, h)
+    lineTo(w * side, shoulder)
+    cubicTo(w * side, shoulder - h * ARCH_CURVE, w * HALF, h * (top + ARCH_APEX_CURVE), w * HALF, h * top)
+    cubicTo(w * HALF, h * (top + ARCH_APEX_CURVE), w * (1 - side), shoulder - h * ARCH_CURVE, w * (1 - side), shoulder)
+    lineTo(w * (1 - side), h)
+    close()
+}
+
+/** A shield with a tick on it: privacy. */
+@Composable
+fun ShieldIcon(color: Color, markColor: Color, modifier: Modifier = Modifier) {
+    Spacer(
+        modifier.drawWithCache {
+            val w = size.width
+            val h = size.height
+            val shield = Path().apply {
+                moveTo(w * HALF, h * SHIELD_TOP)
+                cubicTo(w * SHIELD_SHOULDER_X, h * SHIELD_SHOULDER_Y, w * (1 - SHIELD_SIDE), h * SHIELD_SHOULDER_Y, w * (1 - SHIELD_SIDE), h * SHIELD_SHOULDER_Y)
+                cubicTo(w * (1 - SHIELD_SIDE), h * SHIELD_WAIST, w * SHIELD_TIP_PULL, h * SHIELD_TIP_CURVE, w * HALF, h * SHIELD_TIP)
+                cubicTo(w * (1 - SHIELD_TIP_PULL), h * SHIELD_TIP_CURVE, w * SHIELD_SIDE, h * SHIELD_WAIST, w * SHIELD_SIDE, h * SHIELD_SHOULDER_Y)
+                cubicTo(w * SHIELD_SIDE, h * SHIELD_SHOULDER_Y, w * (1 - SHIELD_SHOULDER_X), h * SHIELD_SHOULDER_Y, w * HALF, h * SHIELD_TOP)
+                close()
+            }
+            val tick = Path().apply {
+                moveTo(w * SHIELD_TICK_START_X, h * SHIELD_TICK_START_Y)
+                lineTo(w * SHIELD_TICK_MIDDLE_X, h * SHIELD_TICK_MIDDLE_Y)
+                lineTo(w * SHIELD_TICK_END_X, h * SHIELD_TICK_END_Y)
+            }
+            val tickStroke = Stroke(w * SHIELD_TICK_STROKE, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            onDrawBehind {
+                drawPath(shield, color)
+                drawPath(tick, markColor, style = tickStroke)
+            }
+        },
+    )
+}
+
+/** A screen with a play sign: a rewarded video. */
+@Composable
+fun VideoIcon(color: Color, modifier: Modifier = Modifier) {
+    Spacer(
+        modifier.drawWithCache {
+            val w = size.width
+            val h = size.height
+            val stroke = w * VIDEO_STROKE
+            val screenTop = Offset(stroke / 2, h * VIDEO_SCREEN_TOP + stroke / 2)
+            val screenSize = Size(w - stroke, h * (1 - 2 * VIDEO_SCREEN_TOP) - stroke)
+            val corner = CornerRadius(w * VIDEO_CORNER)
+            val frame = Stroke(stroke)
+            val play = Path().apply {
+                moveTo(w * VIDEO_PLAY_LEFT, h * VIDEO_PLAY_TOP)
+                lineTo(w * VIDEO_PLAY_RIGHT, h * HALF)
+                lineTo(w * VIDEO_PLAY_LEFT, h * (1 - VIDEO_PLAY_TOP))
+                close()
+            }
+            onDrawBehind {
+                drawRoundRect(color, screenTop, screenSize, corner, style = frame)
+                drawPath(play, color)
             }
         },
     )
@@ -237,6 +379,52 @@ private const val HEART_DIP_HIGH = 0.18f
 private const val HEART_DIP = 0.28f
 private const val HEART_SHINE_X = 0.3f
 private const val HEART_SHINE_Y = 0.3f
+
+private const val CRACK_STROKE = 0.08f
+private val CRACK_POINTS = listOf(0.42f to 0.46f, 0.56f to 0.6f, 0.45f to 0.74f, 0.5f to 0.9f)
+
+private const val PAUSE_BAR_SHARE = 0.28f
+private const val PAUSE_BAR_INSET = 0.12f
+
+private const val CHECK_STROKE_SHARE = 0.16f
+private const val CHECK_START_X = 0.15f
+private const val CHECK_START_Y = 0.55f
+private const val CHECK_MIDDLE_X = 0.42f
+private const val CHECK_MIDDLE_Y = 0.8f
+private const val CHECK_END_X = 0.88f
+private const val CHECK_END_Y = 0.22f
+
+private const val ARCH_SIDE = 0.16f
+private const val ARCH_INNER_SIDE = 0.32f
+private const val ARCH_INNER_TOP = 0.3f
+private const val ARCH_SHOULDER = 0.42f
+private const val ARCH_CURVE = 0.2f
+private const val ARCH_APEX_CURVE = 0.14f
+private const val ARCH_STROKE = 0.1f
+private const val ARCH_DOORWAY_ALPHA = 0.55f
+
+private const val SHIELD_TOP = 0.04f
+private const val SHIELD_SIDE = 0.12f
+private const val SHIELD_SHOULDER_X = 0.72f
+private const val SHIELD_SHOULDER_Y = 0.18f
+private const val SHIELD_WAIST = 0.58f
+private const val SHIELD_TIP_PULL = 0.66f
+private const val SHIELD_TIP_CURVE = 0.84f
+private const val SHIELD_TIP = 0.97f
+private const val SHIELD_TICK_STROKE = 0.1f
+private const val SHIELD_TICK_START_X = 0.32f
+private const val SHIELD_TICK_START_Y = 0.5f
+private const val SHIELD_TICK_MIDDLE_X = 0.46f
+private const val SHIELD_TICK_MIDDLE_Y = 0.64f
+private const val SHIELD_TICK_END_X = 0.7f
+private const val SHIELD_TICK_END_Y = 0.36f
+
+private const val VIDEO_STROKE = 0.1f
+private const val VIDEO_SCREEN_TOP = 0.14f
+private const val VIDEO_CORNER = 0.16f
+private const val VIDEO_PLAY_LEFT = 0.4f
+private const val VIDEO_PLAY_RIGHT = 0.68f
+private const val VIDEO_PLAY_TOP = 0.34f
 
 private const val COIN_LIGHT_SHIFT = 0.35f
 private const val COIN_RIM = 0.14f

@@ -23,8 +23,16 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />
 
+        <!--
+            Compose redraws the game from the new configuration itself, so these changes do not
+            restart the activity: a switch to dark mode, a fold or unfold, split screen or a
+            resized window leave a running animation and the open dialog as they are. The colours
+            do not follow dark mode (the game has one light palette). Other changes, such as the
+            language, still restart it; the view model keeps the game through that too.
+        -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="uiMode|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:screenOrientation="portrait">
             <intent-filter>

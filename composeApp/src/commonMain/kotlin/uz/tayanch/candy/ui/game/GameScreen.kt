@@ -3,12 +3,9 @@ package uz.tayanch.candy.ui.game
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -22,8 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.lifecycle.Lifecycle
@@ -34,58 +29,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import uz.tayanch.candy.ads.AdConfig
 import uz.tayanch.candy.audio.LocalGameAudio
 import uz.tayanch.candy.data.progress.Booster
-import uz.tayanch.candy.data.progress.ProgressConfig
-import uz.tayanch.candy.engine.GameConfig
-import uz.tayanch.candy.engine.GameEvent
 import uz.tayanch.candy.engine.Level
-import uz.tayanch.candy.engine.LevelProgress
 import uz.tayanch.candy.engine.LevelStatus
-import uz.tayanch.candy.engine.LossReason
-import uz.tayanch.candy.resources.Res
-import uz.tayanch.candy.resources.action_buy
-import uz.tayanch.candy.resources.action_cancel
-import uz.tayanch.candy.resources.action_leave
-import uz.tayanch.candy.resources.action_next_level
-import uz.tayanch.candy.resources.action_play_again
-import uz.tayanch.candy.resources.action_resume
-import uz.tayanch.candy.resources.action_stay
-import uz.tayanch.candy.resources.action_to_map
-import uz.tayanch.candy.resources.ad_extra_life
-import uz.tayanch.candy.resources.ad_extra_moves
-import uz.tayanch.candy.resources.ad_multiply_coins
-import uz.tayanch.candy.resources.booster_buy_message
-import uz.tayanch.candy.resources.booster_buy_title
-import uz.tayanch.candy.resources.booster_not_enough
-import uz.tayanch.candy.resources.game_exit_message
-import uz.tayanch.candy.resources.game_exit_message_life
-import uz.tayanch.candy.resources.game_exit_title
-import uz.tayanch.candy.resources.pause_message
-import uz.tayanch.candy.resources.pause_title
-import uz.tayanch.candy.resources.result_coins
-import uz.tayanch.candy.resources.result_coins_multiplied
-import uz.tayanch.candy.resources.result_lives_left
-import uz.tayanch.candy.resources.result_lost_message
-import uz.tayanch.candy.resources.result_lost_moves_title
-import uz.tayanch.candy.resources.result_lost_stuck_title
-import uz.tayanch.candy.resources.result_new_best
-import uz.tayanch.candy.resources.result_no_lives
-import uz.tayanch.candy.resources.result_won_message
-import uz.tayanch.candy.resources.result_won_title
-import uz.tayanch.candy.resources.stars_description
-import uz.tayanch.candy.ui.components.BoosterIcon
-import uz.tayanch.candy.ui.components.CoinIcon
-import uz.tayanch.candy.ui.components.HeartIcon
-import uz.tayanch.candy.ui.components.PlumoraDialog
-import uz.tayanch.candy.ui.components.RewardedAdButton
 import uz.tayanch.candy.ui.components.ScreenContainer
-import uz.tayanch.candy.ui.components.StarRow
-import uz.tayanch.candy.ui.components.boosterName
 import uz.tayanch.candy.ui.game.board.BlockerRenderer
 import uz.tayanch.candy.ui.game.board.BoardAnimator
 import uz.tayanch.candy.ui.game.board.BoardEffects
@@ -229,14 +179,9 @@ fun GameScreen(
     }
 
     if (showPause) {
-        PlumoraDialog(
-            title = stringResource(Res.string.pause_title),
-            message = stringResource(Res.string.pause_message),
-            confirmText = stringResource(Res.string.action_resume),
-            onConfirm = { showPause = false },
-            onDismiss = { showPause = false },
-            dismissText = stringResource(Res.string.action_leave),
-            onDismissClick = {
+        PauseDialog(
+            onResume = { showPause = false },
+            onLeave = {
                 showPause = false
                 showExitDialog = true
             },
@@ -244,18 +189,14 @@ fun GameScreen(
     }
     if (showExitDialog) {
         // A finished level was already saved: leaving it costs nothing more.
-        val costsLife = inProgress && session.movesMade > 0
-        PlumoraDialog(
-            title = stringResource(Res.string.game_exit_title),
-            message = stringResource(if (costsLife) Res.string.game_exit_message_life else Res.string.game_exit_message),
-            confirmText = stringResource(Res.string.action_leave),
-            onConfirm = {
+        ExitDialog(
+            costsLife = inProgress && session.movesMade > 0,
+            onLeave = {
                 showExitDialog = false
                 onIntent(GameIntent.Leave)
                 onExit()
             },
-            onDismiss = { showExitDialog = false },
-            dismissText = stringResource(Res.string.action_stay),
+            onStay = { showExitDialog = false },
         )
     }
     shopBooster?.let { booster ->
@@ -301,165 +242,3 @@ private fun rememberBoardAnimator(level: Level, session: GameSession, reduceEffe
     SideEffect { animator.effects.reduceEffects = reduceEffects }
     return animator
 }
-
-/**
- * The result: stars, score and coins for a win, lives left for a loss, and the rewarded ads
- * that fit (more moves, a life, more coins). Closing it goes through the view model, which
- * may show an interstitial first.
- */
-@Composable
-private fun ResultDialog(
-    progress: LevelProgress,
-    outcome: GameOutcome,
-    lossReason: LossReason?,
-    uiState: GameUiState,
-    onIntent: (GameIntent) -> Unit,
-) {
-    val lives = uiState.lives
-    val hasNextLevel = uiState.hasNextLevel
-    val onPlayAgain = { onIntent(GameIntent.CloseResult(ResultChoice.PLAY_AGAIN)) }
-    val onExit = { onIntent(GameIntent.CloseResult(ResultChoice.TO_MAP)) }
-    when (outcome) {
-        is GameOutcome.Won -> PlumoraDialog(
-            title = stringResource(Res.string.result_won_title),
-            message = null,
-            confirmText = stringResource(if (hasNextLevel) Res.string.action_next_level else Res.string.action_play_again),
-            onConfirm = if (hasNextLevel) ({ onIntent(GameIntent.CloseResult(ResultChoice.NEXT_LEVEL)) }) else onPlayAgain,
-            onDismiss = onExit,
-            dismissText = stringResource(Res.string.action_to_map),
-            confirmEnabled = (hasNextLevel || lives > 0) && !uiState.rewardedBusy,
-        ) {
-            val starsDescription = stringResource(Res.string.stars_description, progress.stars, GameConfig.MAX_STARS)
-            StarRow(
-                stars = progress.stars,
-                starSize = UiConfig.DialogStarSize,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clearAndSetSemantics { contentDescription = starsDescription },
-            )
-            Text(
-                text = stringResource(Res.string.result_won_message, progress.score),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(UiConfig.PanelSpacing),
-            ) {
-                CoinIcon(Modifier.size(UiConfig.InlineIconSize))
-                val multiplier = if (outcome.coinsMultiplied) AdConfig.WIN_COINS_MULTIPLIER else 1
-                Text(
-                    text = stringResource(Res.string.result_coins, outcome.reward.coins * multiplier),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-            if (outcome.coinsMultiplied) {
-                Text(
-                    text = stringResource(Res.string.result_coins_multiplied, AdConfig.WIN_COINS_MULTIPLIER),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            } else if (outcome.reward.coins > 0) {
-                RewardedAdButton(
-                    text = stringResource(Res.string.ad_multiply_coins, AdConfig.WIN_COINS_MULTIPLIER),
-                    ready = uiState.rewardedReady,
-                    busy = uiState.rewardedBusy,
-                    onClick = { onIntent(GameIntent.WatchAdForCoins) },
-                )
-            }
-            if (outcome.reward.isNewBest) {
-                Text(
-                    text = stringResource(Res.string.result_new_best),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-        }
-        GameOutcome.Lost -> PlumoraDialog(
-            title = stringResource(
-                if (lossReason == LossReason.NO_MOVES_LEFT) Res.string.result_lost_stuck_title else Res.string.result_lost_moves_title,
-            ),
-            message = stringResource(Res.string.result_lost_message),
-            confirmText = stringResource(Res.string.action_play_again),
-            onConfirm = onPlayAgain,
-            onDismiss = onExit,
-            dismissText = stringResource(Res.string.action_to_map),
-            confirmEnabled = lives > 0 && !uiState.rewardedBusy,
-        ) {
-            if (uiState.canUseSecondChance) {
-                RewardedAdButton(
-                    text = stringResource(Res.string.ad_extra_moves, AdConfig.REWARDED_EXTRA_MOVES),
-                    ready = uiState.rewardedReady,
-                    busy = uiState.rewardedBusy,
-                    onClick = { onIntent(GameIntent.WatchAdForMoves) },
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(UiConfig.PanelSpacing),
-            ) {
-                HeartIcon(Modifier.size(UiConfig.InlineIconSize))
-                Text(
-                    text = if (lives > 0) {
-                        stringResource(Res.string.result_lives_left, lives)
-                    } else {
-                        stringResource(Res.string.result_no_lives)
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-            if (lives == 0) {
-                RewardedAdButton(
-                    text = stringResource(Res.string.ad_extra_life),
-                    ready = uiState.rewardedReady,
-                    busy = uiState.rewardedBusy,
-                    onClick = { onIntent(GameIntent.WatchAdForLife) },
-                )
-            }
-        }
-    }
-}
-
-/** Buys one booster for coins; the price and the coins at hand are shown first. */
-@Composable
-private fun ShopDialog(
-    booster: Booster,
-    coins: Int,
-    onBuy: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val price = ProgressConfig.price(booster)
-    PlumoraDialog(
-        title = stringResource(Res.string.booster_buy_title, stringResource(boosterName(booster))),
-        message = stringResource(Res.string.booster_buy_message, price, coins),
-        confirmText = stringResource(Res.string.action_buy),
-        onConfirm = onBuy,
-        onDismiss = onDismiss,
-        dismissText = stringResource(Res.string.action_cancel),
-        confirmEnabled = coins >= price,
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(UiConfig.PanelSpacing, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            BoosterIcon(booster, Modifier.size(UiConfig.DialogIconSize))
-            CoinIcon(Modifier.size(UiConfig.DialogIconSize))
-            Text(text = price.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        }
-        if (coins < price) {
-            Text(
-                text = stringResource(Res.string.booster_not_enough),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.tertiary,
-            )
-        }
-    }
-}
-
-/** Why the attempt was lost, read from the last move's final step. */
-private fun GameSession.lossReason(): LossReason? =
-    lastMove?.steps?.lastOrNull()?.events
-        ?.filterIsInstance<GameEvent.Lost>()
-        ?.firstOrNull()
-        ?.reason
